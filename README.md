@@ -12,8 +12,8 @@
 A macOS menu-bar app that shows your iPad in a clean window you can share in
 any video call. Plug the iPad in and draw in any app, or go without the cable and
 draw in the SharePad canvas with the free SharePad for iPad app. Either way the
-window is already waiting in the "Share window" list of Zoom, Meet and Teams,
-everyone sees it full size, and there are no QuickTime steps before every call.
+window is already waiting in the "Share window" list of Zoom, Meet and Teams.
+Everyone sees it full size, with no QuickTime steps before every call.
 
 <p align="center">
   <img src="docs/assets/popover.png" alt="The SharePad menu-bar popover: a live preview of the connected iPad, the device name, a Hide Window button, and toggles for show window on connect, keep window on top, and launch at login" width="280">
