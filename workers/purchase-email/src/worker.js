@@ -194,7 +194,7 @@ export function purchaseEmailHtml(downloadUrl, email, key, recoverUrl) {
               <p style="font-size:13px;line-height:1.6;color:#4A4F78;margin:24px 0 0;">
                 I sign it and Apple notarises it, so it opens like any other app. Open the
                 download, drag SharePad to Applications and open it, and you'll find it in your
-                menu bar. Plug your iPad in over USB and its window appears, ready to pick from
+                menu bar. Plug your iPad in over USB, or pair the free iPad app over Wi-Fi, and its window appears, ready to pick from
                 your call's "Share window" list.
               </p>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;">
@@ -248,7 +248,7 @@ Download SharePad: ${downloadUrl}
 
 I sign it and Apple notarises it, so it opens like any other app. Open the
 download, drag SharePad to Applications and open it, and you'll find it in your
-menu bar. Plug your iPad in over USB and its window appears, ready to pick from
+menu bar. Plug your iPad in over USB, or pair the free iPad app over Wi-Fi, and its window appears, ready to pick from
 your call's "Share window" list.
 
 Your licence
