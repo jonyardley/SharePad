@@ -3,23 +3,32 @@
     <channel>
         <title>SharePad</title>
         <item>
-            <title>1.2.0</title>
-            <pubDate>Mon, 15 Jun 2026 11:43:17 +0000</pubDate>
-            <sparkle:version>11</sparkle:version>
-            <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
+            <title>1.3.0</title>
+            <pubDate>Mon, 30 Nov 2026 07:48:20 +0000</pubDate>
+            <sparkle:version>15</sparkle:version>
+            <sparkle:shortVersionString>1.3.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[## 1.2.0
-- During a trial pause, SharePad now shows a live countdown in the share window
-  and popover, so you know exactly when sharing resumes.
-- You can now add your licence directly from the trial-pause message — no need to
-  hunt through the menu.
-- Your free trial is now remembered per Mac, so switching between iPads no longer
-  resets it.
-- Clearer popover guidance while the iPad is connecting or waking, and gentler
-  feedback if it disconnects mid-session.
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[## 1.3.0
+- Draw without the cable: install the free SharePad for iPad app, then click the
+  SharePad icon in your menu bar and choose "Pair an iPad…". Scan the code with
+  your iPad once, and from then on your drawing appears in the SharePad window
+  over Wi-Fi whenever the app is open.
+- The cable still works exactly as before. If your iPad is on the cable and Wi-Fi
+  at once, SharePad uses the cable and the iPad app says so.
+- If a Wi-Fi share drops mid-call, the popover tells you, just as it does for the
+  cable.
+- A tidier popover: settings, About, Check for Updates and Quit now live in a
+  gear menu, and Show Window is one clear button.
+- New, and off unless you turn it on: "Send Crash Reports" in the gear menu sends
+  anonymous crash and error reports. Nothing from your iPad, your licence or
+  anything that identifies your Mac.
+- Entering a licence now tells you whether the key is incomplete or doesn't match
+  the email you typed, so you know what to fix.
+- Clearer wording throughout the app.
 
 ]]></description>
-            <enclosure url="https://sharepad.co/SharePad-1.2.0-14ec1057.dmg" length="1764820" type="application/octet-stream" sparkle:edSignature="FLcWQQmQrAnni+3d1dv2fhAl+PQowc7jW2LSEPuc3BsSPAMDS7ptEi5ll/yJouznlW2rbo+E6q4jotAwW8tWAw=="/>
+            <enclosure url="https://sharepad.co/SharePad-1.3.0-ce45df21.dmg" length="1983165" type="application/octet-stream" sparkle:edSignature="HO30hYgj2AOS75w/evTY9p4S+IuA2OhoLesDCIP29I+FOe5AtqG6aF4OQeEuTXiApE3LztlG/MQcJBMxJ+jZAQ=="/>
         </item>
     </channel>
 </rss>
