@@ -181,8 +181,8 @@ export function purchaseEmailHtml(downloadUrl, email, key, recoverUrl) {
             <td style="background:#FFFFFF;border:1px solid #E6E7F2;border-radius:24px;padding:36px 32px;font-family:${font};color:#181C44;">
               <h1 style="font-size:22px;line-height:1.25;margin:0 0 12px;color:#181C44;">Thanks for buying SharePad</h1>
               <p style="font-size:15px;line-height:1.6;color:#4A4F78;margin:0 0 24px;">
-                Your download is ready whenever you need it, including if you ever switch Macs.
-                Keep this email; the link below always points at the latest version.
+                Keep this email. The link below always points at the latest version, so you
+                can use it again whenever you need to, including on a new Mac.
               </p>
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
@@ -192,10 +192,10 @@ export function purchaseEmailHtml(downloadUrl, email, key, recoverUrl) {
                 </tr>
               </table>
               <p style="font-size:13px;line-height:1.6;color:#4A4F78;margin:24px 0 0;">
-                Signed by me and notarised by Apple, so it opens normally. Open the download,
-                drag SharePad to Applications and open it. It lives in your menu bar. Plug your
-                iPad in over USB and its window appears, ready to pick in your call's
-                "Share window" list.
+                I sign it and Apple notarises it, so it opens like any other app. Open the
+                download, drag SharePad to Applications and open it, and you'll find it in your
+                menu bar. Plug your iPad in over USB, or pair the free iPad app over Wi-Fi, and its window appears, ready to pick from
+                your call's "Share window" list.
               </p>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;">
                 <tr><td style="border-top:1px solid #E6E7F2;font-size:0;line-height:0;height:1px;">&nbsp;</td></tr>
@@ -210,16 +210,16 @@ export function purchaseEmailHtml(downloadUrl, email, key, recoverUrl) {
               </table>
               <p style="font-size:13px;line-height:1.6;color:#4A4F78;margin:0 0 12px;">
                 Click the SharePad icon in your menu bar, choose <strong>Enter Licence…</strong>,
-                paste your email and key, then click <strong>Activate</strong>. It takes effect
-                straight away and works offline. The licence check never contacts a server.
+                paste your email and key, then click <strong>Activate</strong>. It works straight
+                away, even offline, because the licence check never contacts a server.
               </p>
               <p style="font-size:13px;line-height:1.6;color:#4A4F78;margin:0;">
-                Lose your key? <a href="${recover}" style="color:#3E4CB3;">Get it again here</a>
-                with the email above. No account, no sign-in.
+                If you lose your key, <a href="${recover}" style="color:#3E4CB3;">get it again here</a>
+                with the email above. You don't need an account.
               </p>
               <p style="font-size:13px;line-height:1.6;color:#4A4F78;margin:24px 0 0;">
                 Updates are included for the life of the app, and the code is open source
-                (GPLv3). Need a hand? Just reply to this email, or write to
+                (GPLv3). If you need a hand, reply to this email or write to
                 <a href="mailto:hello@sharepad.co" style="color:#3E4CB3;">hello@sharepad.co</a>.
               </p>
             </td>
@@ -241,15 +241,15 @@ export function purchaseEmailText(downloadUrl, email, key, recoverUrl) {
   const address = normalizeEmail(email);
   return `Thanks for buying SharePad
 
-Your download is ready whenever you need it, including if you ever switch Macs.
-Keep this email; the link below always points at the latest version.
+Keep this email. The link below always points at the latest version, so you
+can use it again whenever you need to, including on a new Mac.
 
 Download SharePad: ${downloadUrl}
 
-Signed by me and notarised by Apple, so it opens normally. Open the download,
-drag SharePad to Applications and open it. It lives in your menu bar. Plug your
-iPad in over USB and its window appears, ready to pick in your call's
-"Share window" list.
+I sign it and Apple notarises it, so it opens like any other app. Open the
+download, drag SharePad to Applications and open it, and you'll find it in your
+menu bar. Plug your iPad in over USB, or pair the free iPad app over Wi-Fi, and its window appears, ready to pick from
+your call's "Share window" list.
 
 Your licence
 Email: ${address}
@@ -257,14 +257,14 @@ Key:
 ${key}
 
 Click the SharePad icon in your menu bar, choose "Enter Licence…", paste your
-email and key, then click "Activate". It takes effect straight away and works
-offline. The licence check never contacts a server.
+email and key, then click "Activate". It works straight away, even offline,
+because the licence check never contacts a server.
 
-Lose your key? Get it again at ${recoverUrl} with the email above.
-No account, no sign-in.
+If you lose your key, you can get it again at ${recoverUrl} with the email
+above. You don't need an account.
 
 Updates are included for the life of the app, and the code is open source
-(GPLv3). Need a hand? Just reply to this email, or write to hello@sharepad.co.
+(GPLv3). If you need a hand, reply to this email or write to hello@sharepad.co.
 
 sharepad.co`;
 }

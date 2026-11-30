@@ -61,9 +61,9 @@ If the name is taken (26 used): `SharePad: Draw on Your Mac`
 
 **Subtitle** (30 max, 27 used): `Draw on your Mac over Wi-Fi`
 
-**Promotional text** (170 max, 121 used):
+**Promotional text** (170 max, 126 used):
 ```
-Draw on your iPad and show it in any video call, full size and live. Pair with your Mac once, then open the app and draw.
+Draw on your iPad and share it at full size in any video call on your Mac. Pair the two once, then just open the app and draw.
 ```
 
 **Keywords** (100 bytes max, 95 used, comma separated, no spaces after commas):
@@ -71,28 +71,28 @@ Draw on your iPad and show it in any video call, full size and live. Pair with y
 whiteboard,drawing,sketch,pencil,screen share,video call,teaching,tutor,diagram,canvas,wireless
 ```
 
-**Description** (4000 max, 1233 used):
+**Description** (4000 max, 1243 used):
 ```
 Requires SharePad for Mac.
 
-Use your iPad as a live whiteboard for your Mac. Draw, and it shows in your video call at full size, without a cable. What you draw appears in a clean window on your Mac, ready to pick in any call's "Share window" list.
+Use your iPad as a live whiteboard on your Mac, without a cable. What you draw shows up in a clean window on your Mac, which you can pick from any video call's "Share window" list, so everyone in the call sees it at full size.
 
-Pair once
-On your Mac, click the SharePad icon in the menu bar and choose Pair an iPad…, then scan the code with your iPad. From then on, open SharePad on your iPad and your drawing appears on your Mac whenever both are on the same Wi-Fi.
+Pairing
+On your Mac, click the SharePad icon in the menu bar, choose Pair an iPad…, then scan the code with your iPad. You only do this once. After that, open SharePad on your iPad and your drawing appears on your Mac whenever both are on the same Wi-Fi.
 
-Only your drawing
-Your Mac shows the canvas and nothing else. The tool palette, menus and settings stay on your iPad and never appear in your call.
+What your call sees
+Your Mac shows the canvas. The tool palette, menus and settings stay on your iPad, so they never appear in your call.
 
-Made for drawing live
-- Apple Pencil and finger drawing with the familiar iPad tools
+Drawing
+- Apple Pencil or finger, with the iPad drawing tools you already know
 - Plain, grid or dot paper, in light or dark
-- Share your drawing as an image or a PDF, or save it to Photos or Files
+- Share a drawing as an image or a PDF, or save it to Photos or Files
 
-Private
+Privacy
 Your drawing goes from your iPad to your paired Mac over your own network, encrypted, and nowhere else. There's no account and no server in between, and the app collects no data.
 
-Good to know
-- Each time SharePad connects to your Mac, your iPad asks to record the screen. Tap Allow. This is how the drawing reaches your Mac.
+Before you start
+- Each time SharePad connects to your Mac, your iPad asks to record the screen. Tap Allow, as that's how the drawing gets to your Mac.
 - Your iPad and Mac need to be on the same Wi-Fi network.
 ```
 
