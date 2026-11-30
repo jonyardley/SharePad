@@ -9,12 +9,11 @@
   <em>SharePad on the left; the same window shared into Google Meet at full size on the right.</em>
 </p>
 
-A macOS **menu-bar app** that shows your iPad in a clean window you can share in
-any video call. **Draw on your iPad. Share it in any call.** Plug the iPad in and
-draw in any app, or go without the cable and draw in the SharePad canvas with the
-free SharePad for iPad app. Either way the window is already waiting in the
-"Share window" list of Zoom, Meet and Teams, and everyone sees it full size. No
-QuickTime steps before every call.
+A macOS menu-bar app that shows your iPad in a clean window you can share in
+any video call. Plug the iPad in and draw in any app, or go without the cable and
+draw in the SharePad canvas with the free SharePad for iPad app. Either way the
+window is already waiting in the "Share window" list of Zoom, Meet and Teams.
+Everyone sees it full size, with no QuickTime steps before every call.
 
 <p align="center">
   <img src="docs/assets/popover.png" alt="The SharePad menu-bar popover: a live preview of the connected iPad, the device name, a Hide Window button, and toggles for show window on connect, keep window on top, and launch at login" width="280">
@@ -30,9 +29,9 @@ QuickTime steps before every call.
 
 ## Docs
 
-- **[DESIGN.md](DESIGN.md)**: comprehensive design spec: problem, architecture,
-  state machine, the verified AVFoundation/CoreMediaIO capture foundation,
-  milestones, edge cases, open questions. Source of truth.
+- **[DESIGN.md](DESIGN.md)**: the design spec and source of truth, covering the
+  problem, architecture, state machine, the verified AVFoundation/CoreMediaIO
+  capture foundation, milestones, edge cases and open questions.
 - **[CLAUDE.md](CLAUDE.md)**: development guidelines: conventions,
   non-negotiables and review rules, with the traps for each area in
   `.claude/rules/`.
@@ -51,15 +50,16 @@ never the `.xcodeproj`.
 ### Release (Developer ID, notarised)
 
 `just release-build` produces a Hardened-Runtime Release build (ad-hoc signed,
-enough to test locally). `just release` runs the full pipeline (build → Developer
-ID sign → notarise → DMG); it needs a signing identity and an App Store Connect
+enough to test locally). `just release` runs the full pipeline (build, Developer
+ID sign, notarise, DMG); it needs a signing identity and an App Store Connect
 API key supplied via environment variables (see [`specs/distribution.md`](specs/distribution.md)).
 CI runs this automatically on a `v*` tag via `.github/workflows/release.yml`.
 
 ## Approach
 
-Window-share, **not** a virtual camera: for live drawing, full shared content
-beats a small webcam tile. See
+SharePad shares a window rather than acting as a virtual camera, because live
+drawing needs to be shared at full size and a virtual camera shows up as a small
+webcam tile. See
 [DESIGN.md §2](DESIGN.md#2-approach--rejected-alternatives) for the trade-off.
 
 ## Licence
