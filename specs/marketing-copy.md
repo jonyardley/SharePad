@@ -99,16 +99,15 @@ The 7-day trial and licence gate shipped, and the site carries this copy:
 
 ### Product description (checkout, live)
 
-Still says "over USB". On launch day change it in the Stripe dashboard to "Connect
-it to your Mac with a cable or over Wi-Fi, and a clean window opens automatically."
-Change "your favourite drawing app is ready to share" to "your iPad is ready to
-share" too, since over Wi-Fi only the SharePad canvas is shown.
+The live text still says "over USB". On launch day, paste this into the Stripe
+dashboard in its place. It covers the cable and Wi-Fi, and says "your iPad" rather
+than a drawing app, because over Wi-Fi only the SharePad canvas is shown.
 
 Draw on your iPad. Share it in any call. SharePad turns your iPad into a live
-whiteboard you can share in any call. Connect to your Mac over USB, and a clean
-window opens automatically. Select from the "Share window" list in Zoom, Meet or
-Teams and your favourite drawing app is ready to share. No mid-call faff. A
-one-time payment with automatic updates for life, and no subscription.
+whiteboard. Connect it to your Mac with a cable or over Wi-Fi, and a clean window
+opens automatically. Pick it from the "Share window" list in Zoom, Meet or Teams
+and your iPad is ready to share, without any faff mid-call. You pay once, with no
+subscription, and updates are automatic for life.
 
 ### Thank-you page (`docs/thanks-*.html`)
 - **Heading:** Thanks, you're all set.
@@ -134,13 +133,15 @@ the **download link + the licence key**. The HTML lives in `purchaseEmailHtml`.
 - **Subject:** Your SharePad licence and download
 - **Shape:**
   - Heading: Thanks for buying SharePad
-  - Download: "Your download is ready whenever you need it, including if you ever
-    switch Macs. Keep this email; the link below always points at the latest
-    version." + a **Download SharePad** button, then the signed/notarised install note.
-  - **Your licence:** Email + Key, then "In SharePad's menu bar, choose 'Enter
-    Licence…' and paste both. It takes effect straight away and works offline, as
-    SharePad never checks in with a server." + "Lost your key later? Get it again
-    anytime at {recover_url} with the email above, with no account and no sign-in."
+  - Download: "Keep this email. The link below always points at the latest
+    version, so you can use it again whenever you need to, including on a new
+    Mac." + a **Download SharePad** button, then the signed and notarised install
+    note.
+  - **Your licence:** Email + Key, then "Click the SharePad icon in your menu bar,
+    choose Enter Licence…, paste your email and key, then click Activate. It works
+    straight away, even offline, because the licence check never contacts a
+    server." + "If you lose your key, you can get it again at {recover_url} with
+    the email above. You don't need an account."
   - Footer: open source (GPLv3), updates for life, "reply to this email" for help.
 
 ## 4. Wiring notes
