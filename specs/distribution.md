@@ -236,6 +236,7 @@ release carries wireless (#192).
   `just` must be on that path too.
 - **One-off setup (Jon):** an App Store Connect app record for
   `com.jonyardley.sharepad.ipad`, and the internal testers group.
-- **Not yet working in the beta:** scanning the pairing QR with the Camera app,
-  since the site's `apple-app-site-association` file is not live (W5). Scanning in
-  the app and typing the code both work.
+- **Camera scan:** scanning the pairing QR with the Camera app works now that the
+  site's `apple-app-site-association` file is live. It opens the App Store page
+  without the iPad app and pairing with it. Scanning in the app and typing the
+  code also work.
