@@ -42,6 +42,8 @@ final class WirelessReceiver: WirelessFeeding, @unchecked Sendable {
     private var gates: [ConnectionID: LinkGate] = [:]
     private var nextConnectionID = 0
     private var link = ReceiverLink()
+    private var liveness = ReceiverLiveness()
+    private var isWatchingLiveness = false
     private var window = PairingWindow()
     private var book = PairingBook()
     private var health = PairingHealth()
@@ -278,6 +280,7 @@ final class WirelessReceiver: WirelessFeeding, @unchecked Sendable {
         connection.onPairingMessage = { [weak self] message in
             self?.handle(message, from: id)
         }
+        connection.onBytesReceived = { [weak self] _ in self?.heard(from: id) }
         connection.start()
     }
 }
@@ -497,6 +500,42 @@ extension WirelessReceiver {
         status.isReconnecting = false
         publish(status)
         requestKeyframe(after: .connected(at: Self.uptime))
+        watchLiveness()
+    }
+
+    private func heard(from id: ConnectionID) {
+        liveness.heard(id, at: Self.uptime)
+    }
+
+    private func watchLiveness() {
+        guard !isWatchingLiveness else { return }
+        isWatchingLiveness = true
+        checkLiveness()
+    }
+
+    private func checkLiveness() {
+        let live: ConnectionID? = if case let .live(current) = link.phase, !isStopped {
+            current.connection
+        } else {
+            nil
+        }
+        let now = Self.uptime
+        switch liveness.tick(live: live, at: now) {
+        case let .sendPing(id):
+            connections[id]?.send(.ping(t1: Self.uptime))
+        case let .close(id):
+            let silence = now - liveness.lastHeard
+            log.notice("link: \(id) silent for \(silence, format: .fixed(precision: 1))s, closing")
+            close(id)
+            isWatchingLiveness = false
+            return
+        case nil:
+            isWatchingLiveness = false
+            return
+        }
+        queue.asyncAfter(deadline: .now() + ReceiverLiveness.pingInterval) { [weak self] in
+            self?.checkLiveness()
+        }
     }
 
     private var activeConnection: WireConnection? {

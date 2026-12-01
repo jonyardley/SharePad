@@ -72,6 +72,10 @@ review, and a change to them gets a second reviewer.
   is cleared, so unplugging shows a moment of black before a fresh keyframe, never
   an old drawing. If the cable's restart fails, the window goes to the paused Wi-Fi
   feed, which resumes; a later successful cable restart takes it back (#227).
+- **The Mac's pings blind its own TCP keepalive** (`specs/wireless-liveness.md`).
+  A connection with unacknowledged data never probes, so once `WirelessReceiver`
+  pings every second, `ReceiverLiveness` (3 s with no bytes) is the only thing
+  that closes a stalled link. Never ship the ping without the silence check.
 - **Wireless TLS-PSK is TLS 1.2 only, and the suite must be pinned**
   (`specs/wireless-product.md` §6, open question 3). Network.framework's default
   PSK suite has no forward secrecy, so `LinkSecurity` pins ECDHE-PSK and a loopback

@@ -43,14 +43,21 @@ public final class WireConnection: @unchecked Sendable {
 
     public var onEvent: (@Sendable (Event) -> Void)?
     public var onPairingMessage: (@Sendable (PairingMessage) -> Void)?
-
+    public var onBytesReceived: (@Sendable (Int) -> Void)?
+    private let bodyChunkLength: Int
     private let connection: NWConnection
     private let queue: DispatchQueue
     private let log = Logger(subsystem: "co.sharepad.wire", category: "link")
+    private var body = Data()
 
-    public init(connection: NWConnection, queue: DispatchQueue) {
+    public convenience init(connection: NWConnection, queue: DispatchQueue) {
+        self.init(connection: connection, queue: queue, bodyChunkLength: 64 * 1024)
+    }
+
+    init(connection: NWConnection, queue: DispatchQueue, bodyChunkLength: Int) {
         self.connection = connection
         self.queue = queue
+        self.bodyChunkLength = bodyChunkLength
     }
 
     public static func outbound(to endpoint: NWEndpoint, queue: DispatchQueue) -> WireConnection {
@@ -173,11 +180,13 @@ public final class WireConnection: @unchecked Sendable {
                 return
             }
             guard let header, header.count == WireService.headerLength else {
-                if isComplete { onEvent?(.failed(nil)) }
+                endShortRead(isComplete: isComplete)
                 return
             }
+            onBytesReceived?(header.count)
             do {
                 let (typeCode, length) = try WireMessage.header(header)
+                body = Data(capacity: min(length, bodyChunkLength))
                 readPayload(typeCode: typeCode, length: length)
             } catch {
                 log.error("bad header: \(String(describing: error))")
@@ -187,24 +196,37 @@ public final class WireConnection: @unchecked Sendable {
     }
 
     private func readPayload(typeCode: UInt8, length: Int) {
-        guard length > 0 else {
-            deliver(typeCode: typeCode, payload: Data())
+        guard body.count < length else {
+            let payload = body
+            body = Data()
+            deliver(typeCode: typeCode, payload: payload)
             return
         }
         connection.receive(
-            minimumIncompleteLength: length,
-            maximumLength: length
-        ) { [weak self] payload, _, isComplete, error in
+            minimumIncompleteLength: 1,
+            maximumLength: min(length - body.count, bodyChunkLength)
+        ) { [weak self] chunk, _, isComplete, error in
             guard let self else { return }
             if let error {
                 onEvent?(.failed(error))
                 return
             }
-            guard let payload, payload.count == length else {
-                if isComplete { onEvent?(.failed(nil)) }
+            guard let chunk, !chunk.isEmpty else {
+                endShortRead(isComplete: isComplete)
                 return
             }
-            deliver(typeCode: typeCode, payload: payload)
+            onBytesReceived?(chunk.count)
+            body.append(chunk)
+            readPayload(typeCode: typeCode, length: length)
+        }
+    }
+
+    private func endShortRead(isComplete: Bool) {
+        if isComplete {
+            onEvent?(.failed(nil))
+        } else {
+            log.error("read ended short with the stream still open")
+            connection.cancel()
         }
     }
 
