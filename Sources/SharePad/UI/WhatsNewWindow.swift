@@ -9,22 +9,18 @@ enum WhatsNewWindow {
 
     static func present(model: AppModel, pairing: (any PairingOffering)?) {
         guard window == nil else { return }
-        pairing?.requestNewOffer()
         let win = WhatsNewPanel()
-        var handedOffToPairing = false
+        let flow = WhatsNewFlow(pairing: pairing, onSeen: { model.markWhatsNewSeen() })
         win.onClose = {
-            if !handedOffToPairing { pairing?.endOffer() }
-            model.markWhatsNewSeen()
+            flow.closed()
             window = nil
         }
         let hosting = NSHostingController(
             rootView: WhatsNewView(
                 model: model,
-                pairing: pairing,
                 onDismiss: { [weak win] in win?.close() },
                 onPair: { [weak win] in
-                    handedOffToPairing = true
-                    pairing?.openPairingWindow()
+                    flow.pair()
                     win?.close()
                 }
             )
@@ -35,6 +31,27 @@ enum WhatsNewWindow {
         window = win
         NSApp.activate(ignoringOtherApps: true)
         win.makeKeyAndOrderFront(nil)
+    }
+}
+
+// No pairing code until the user asks for one: a code starts the listener, which
+// raises the Local Network prompt (#277).
+@MainActor
+final class WhatsNewFlow {
+    private let pairing: (any PairingOffering)?
+    private let onSeen: () -> Void
+
+    init(pairing: (any PairingOffering)?, onSeen: @escaping () -> Void) {
+        self.pairing = pairing
+        self.onSeen = onSeen
+    }
+
+    func pair() {
+        pairing?.openPairingWindow()
+    }
+
+    func closed() {
+        onSeen()
     }
 }
 
@@ -70,7 +87,6 @@ private final class WhatsNewPanel: NSWindow {
 
 struct WhatsNewView: View {
     let model: AppModel
-    let pairing: (any PairingOffering)?
     let onDismiss: () -> Void
     let onPair: () -> Void
 
@@ -87,9 +103,14 @@ struct WhatsNewView: View {
                 """)
                 .fixedSize(horizontal: false, vertical: true)
             }
-            if let pairing {
-                PairingCodeBlock(pairing: pairing)
-            } else {
+            switch model.whatsNewButtons {
+            case .pairOrNotNow:
+                Text("""
+                Pair an iPad… shows a code to scan with your iPad's camera. It gets the \
+                iPad app and pairs in one go.
+                """)
+                .fixedSize(horizontal: false, vertical: true)
+            case .done:
                 Text("To pair, click the SharePad icon in the menu bar, then Pair an iPad…")
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -111,65 +132,5 @@ struct WhatsNewView: View {
         }
         .padding(Theme.Spacing.window)
         .frame(width: Self.width)
-    }
-}
-
-private struct PairingCodeBlock: View {
-    let pairing: any PairingOffering
-
-    var body: some View {
-        HStack(spacing: Theme.Spacing.section) {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                code(pairing.display(at: context.date))
-            }
-            .frame(width: Self.codeSide, height: Self.codeSide)
-            Text("Scan with your iPad's camera to get the iPad app and pair in one go.")
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private static let codeSide: CGFloat = 132
-
-    @ViewBuilder
-    private func code(_ display: PairingCodeDisplay) -> some View {
-        switch display {
-        case .waiting:
-            ProgressView()
-        case let .live(url):
-            QRCodeView(url: url)
-        case let .pairing(iPad):
-            VStack(spacing: Theme.Spacing.row) {
-                ProgressView()
-                Text("Pairing with \(iPad)…")
-                    .multilineTextAlignment(.center)
-            }
-        case let .paired(iPad):
-            Label("Paired with \(iPad)", systemImage: "checkmark.circle.fill")
-                .multilineTextAlignment(.center)
-        case .expired:
-            Button("Show New Code") { pairing.requestNewOffer() }
-        }
-    }
-}
-
-private struct QRCodeView: View {
-    let url: URL
-    @State private var image: CGImage?
-
-    var body: some View {
-        // An empty Group never appears, so its `.task` would never run.
-        ZStack {
-            Color.clear
-            if let image {
-                Image(decorative: image, scale: 1)
-                    .interpolation(.none)
-                    .resizable()
-                    .padding(Theme.Spacing.row)
-                    // Cameras read a QR as dark modules on light, so it keeps a white
-                    // ground in dark mode too.
-                    .background(.white, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
-            }
-        }
-        .task(id: url) { image = QRCodeImage.make(for: url) }
     }
 }
