@@ -114,6 +114,8 @@ struct WhatsNewView: View {
                     .fixedSize(horizontal: false, vertical: true)
             case let .paired(iPad):
                 Label("Paired with \(iPad)", systemImage: "checkmark.circle.fill")
+                    .lineLimit(1)
+                    .truncationMode(.middle)
             }
             Text("The cable still works as before.")
                 .foregroundStyle(.secondary)
