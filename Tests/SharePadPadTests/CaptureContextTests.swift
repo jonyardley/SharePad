@@ -84,6 +84,41 @@ final class CaptureContextTests: XCTestCase {
         )
     }
 
+    func testCropInputsAreLoggedOnlyWhenTheyChange() {
+        var logged: CropInputs?
+        let first = CropInputs(
+            layout: layout(),
+            bufferWidth: 40,
+            bufferHeight: 30,
+            orientation: .up
+        )
+        let rotated = CropInputs(
+            layout: layout(),
+            bufferWidth: 40,
+            bufferHeight: 30,
+            orientation: .right
+        )
+
+        XCTAssertTrue(logged.replace(with: first))
+        XCTAssertFalse(logged.replace(with: first))
+        XCTAssertTrue(logged.replace(with: rotated))
+    }
+
+    func testCropSummaryNamesEveryInput() {
+        let inputs = CropInputs(
+            layout: layout(),
+            bufferWidth: 40,
+            bufferHeight: 30,
+            orientation: .up
+        )
+        XCTAssertEqual(
+            inputs.summary(crop: CanvasRect(x: 0, y: 0, width: 40, height: 30)),
+            "window=(400.0, 300.0) canvas=(0.0, 0.0, 400.0, 300.0) "
+                + "shareable=(0.0, 0.0, 400.0, 300.0) obstructions=[] buffer=40x30 "
+                + "orientation=1 pixels=0,0 40x30"
+        )
+    }
+
     private func layout(
         canvas: CGRect = CGRect(x: 0, y: 0, width: 400, height: 300),
         obstructions: [CGRect] = []
