@@ -519,11 +519,13 @@ extension WirelessReceiver {
         } else {
             nil
         }
-        switch liveness.tick(live: live, at: Self.uptime) {
+        let now = Self.uptime
+        switch liveness.tick(live: live, at: now) {
         case let .sendPing(id):
             connections[id]?.send(.ping(t1: Self.uptime))
         case let .close(id):
-            log.notice("link: \(id) silent for \(ReceiverLiveness.silenceLimit)s, closing")
+            let silence = now - liveness.lastHeard
+            log.notice("link: \(id) silent for \(silence, format: .fixed(precision: 1))s, closing")
             close(id)
             isWatchingLiveness = false
             return

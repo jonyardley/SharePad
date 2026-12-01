@@ -44,16 +44,20 @@ public final class WireConnection: @unchecked Sendable {
     public var onEvent: (@Sendable (Event) -> Void)?
     public var onPairingMessage: (@Sendable (PairingMessage) -> Void)?
     public var onBytesReceived: (@Sendable (Int) -> Void)?
-    var bodyChunkLength = 64 * 1024
-
+    private let bodyChunkLength: Int
     private let connection: NWConnection
     private let queue: DispatchQueue
     private let log = Logger(subsystem: "co.sharepad.wire", category: "link")
     private var body = Data()
 
-    public init(connection: NWConnection, queue: DispatchQueue) {
+    public convenience init(connection: NWConnection, queue: DispatchQueue) {
+        self.init(connection: connection, queue: queue, bodyChunkLength: 64 * 1024)
+    }
+
+    init(connection: NWConnection, queue: DispatchQueue, bodyChunkLength: Int) {
         self.connection = connection
         self.queue = queue
+        self.bodyChunkLength = bodyChunkLength
     }
 
     public static func outbound(to endpoint: NWEndpoint, queue: DispatchQueue) -> WireConnection {
@@ -176,7 +180,7 @@ public final class WireConnection: @unchecked Sendable {
                 return
             }
             guard let header, header.count == WireService.headerLength else {
-                if isComplete { onEvent?(.failed(nil)) }
+                endShortRead(isComplete: isComplete)
                 return
             }
             onBytesReceived?(header.count)
@@ -208,12 +212,21 @@ public final class WireConnection: @unchecked Sendable {
                 return
             }
             guard let chunk, !chunk.isEmpty else {
-                if isComplete { onEvent?(.failed(nil)) }
+                endShortRead(isComplete: isComplete)
                 return
             }
             onBytesReceived?(chunk.count)
             body.append(chunk)
             readPayload(typeCode: typeCode, length: length)
+        }
+    }
+
+    private func endShortRead(isComplete: Bool) {
+        if isComplete {
+            onEvent?(.failed(nil))
+        } else {
+            log.error("read ended short with the stream still open")
+            connection.cancel()
         }
     }
 
