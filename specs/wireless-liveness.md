@@ -1,0 +1,128 @@
+# Wi-Fi link liveness
+
+> Spec for [#158](https://github.com/jonyardley/SharePad/issues/158). Touches the
+> Wi-Fi feed's lifecycle on both ends, so it waits for go. Builds on
+> `specs/wireless-product.md` §5 (Short drops are held, not shown) and §10 (W4b),
+> and takes up item 4 of [#181](https://github.com/jonyardley/SharePad/issues/181).
+
+## Problem
+
+If Wi-Fi stalls without the TCP connection erroring (the router drops out, the
+iPad walks out of range), the iPad doesn't notice for minutes.
+
+- **The iPad.** Its send queue backs up, so `SenderRules` sits in draining and
+  skips every frame. TCP keepalive (`WireParameters.stream`, about 4 s) only
+  probes an idle connection, and this one has unacknowledged frames, so it never
+  fires. The connection lasts until TCP's retransmit timeout, which can take
+  minutes. All that time the iPad says it is live and never redials.
+- **The Mac.** It sends almost nothing, so its connection is idle and keepalive
+  closes it in about 4 s. The 5 s hold starts, but the iPad is still stuck on its
+  dead connection and never redials, so the share ends. When Wi-Fi comes back,
+  nothing reconnects until the iPad's TCP gives up, minutes later.
+
+Issue #158 assumed the Mac already pings every second. It doesn't: only the
+spike did. The product Mac sends no `ping`, and `WirelessReceiver` ignores
+`ping` and `pong`. The iPad answers a `ping` with a `pong` and keeps no timer.
+
+## Approach
+
+Both ends treat about 3 s of silence from the other as a lost link and go down
+the path a closed connection already takes, so the screens don't change.
+
+### Mac
+
+- **Ping once a second.** `WirelessReceiver` sends `ping` on the live connection
+  every second, paused or not. A Wi-Fi feed paused for the cable or the trial
+  still needs its link watched, or unplugging the cable lands on a dead feed.
+- **Close a silent link.** If nothing arrives on the live connection for 3 s
+  (no frame, no `pong`, nothing at all), the Mac closes it. That feeds
+  `ReceiverLink`'s existing `closed` event, so the window keeps the last frame,
+  the popover says **Reconnecting…**, and after 5 s the lost-share banner runs as
+  it does today. A paused iPad sends only `pong`s, which is enough.
+- The Mac can't ping without this check. Once it pings, its own connection
+  always has unacknowledged data, so keepalive stops working on the Mac too, and
+  a frozen picture that lasts about 4 s today would last minutes.
+
+### iPad
+
+- `SenderLink` gains two events: `messageReceived` and
+  `livenessElapsed(generation:)`, plus an effect
+  `scheduleLivenessCheck(generation:after:)`.
+- **Armed by the first ping.** Liveness is off until the first `ping` arrives on
+  a connection. An iPad talking to a 1.3.0 Mac, which never pings, never trips
+  it.
+- **Any message resets it.** In `.live` and `.paused`, each message from the Mac
+  bumps the generation and schedules a check 3 s out, the same pattern as
+  `connectTimedOut(attempt:)`. A check whose generation still matches closes the
+  connection and takes the `connectionLost` path: `[.closeConnection,
+  .stopStreaming]` plus the usual back-off. Generations reset with each
+  connection.
+- **`StreamSender` wires it.** It forwards each message as `messageReceived`,
+  runs the timer on its queue, and the existing `.closeConnection` effect
+  cancels the stalled `NWConnection`.
+- `SenderRules` doesn't change. The draining state clears when the next link
+  starts streaming (`linkStarted` resets it).
+
+### Recovery once Wi-Fi returns
+
+The iPad is backing off by then (0.5 s doubling to 5 s) and redials on its
+own. Its hello reaches the Mac, and `ReceiverLink` either adopts it during the
+hold or, if the Mac had not yet noticed, closes the old connection as `replaced`
+and adopts the new one. Both paths exist and are tested today.
+
+## Key decisions
+
+1. **3 s silence, 1 s pings.** Three missed pings before giving up. That rides
+   out the 150 ms stalls every 0.5 s from the W0 measurement and the slow ping
+   replies (up to 152 ms) seen there. Both ends notice at about the same time,
+   and the iPad's first redial comes 0.5 s later, well inside the Mac's 5 s
+   hold, so a short drop reads as **Reconnecting…** without ending the share.
+2. **No protocol change.** `ping` and `pong` have been in version 1 since W0.
+   Every iPad build answers them, so a new Mac works with any iPad, and the
+   first-ping arming means a new iPad works with any Mac.
+3. **Any message counts, not just `ping`.** Simpler, and the Mac's
+   `requestKeyframe`, `pause` and `resume` are proof of life as much as a ping.
+4. **No new state.** Both ends reuse the closed-connection path, so the popover,
+   the hold, the lost-share banner and the iPad pill need no new wording.
+5. **Pairing is untouched.** A drop from `.live` moves the link to
+   `.backingOff` from a phase that isn't dialling, so `PairedDialCycle` records
+   no failed service and `PairingHealth` sees nothing. The tests should pin
+   that, since `StreamSender+Pairing.swift` and `PairedDialCycle` both react to
+   `connectionLost`.
+
+## Tests
+
+- `SenderLink`: no liveness before the first message; a check fires only with a
+  matching generation; a stale generation does nothing; timeout from `.live` and
+  from `.paused` gives close, stop and back-off; a new connection starts a fresh
+  generation.
+- `PairedDialCycle`: a liveness drop from `.live` records no outcome.
+- Mac: the silence check is a pure rule beside `ReceiverLink` (last heard, now,
+  limit) with its own tests; `WirelessReceiver` only runs the timer.
+
+## Verify by
+
+On hardware, in a real meeting app, sharing over Wi-Fi:
+
+1. Pull the router's power mid-share. Within about 3 s the popover says
+   **Reconnecting…** and the window keeps the last frame. The iPad pill leaves
+   live.
+2. Restore it within a few seconds. The share resumes without the lost-share
+   banner.
+3. Pull it again for over a minute, then restore it. The Mac window recovers
+   within about 8 s of restoring the router.
+4. Repeat 1 and 2 with the cable plugged in (Wi-Fi paused), then unplug: the
+   window lands on a live Wi-Fi feed, not a frozen one.
+
+## Open questions
+
+1. **Are 3 s and 1 s right?** They come from the W0 numbers; nobody has timed a
+   real stall yet. A busy office network may need 4 s; the hardware check decides.
+2. **Does the ReplayKit prompt come back after a long drop?** The iPad holds
+   capture for 10 s after the link drops. A drop noticed at 3 s that takes over
+   7 s to reconnect lets capture stop, so reconnecting asks for consent again,
+   the same as any drop that long today. Accept it, or lengthen the hold?
+3. **How does it ship?** The fix only works with both halves: the iPad arms on
+   the Mac's pings. Either order is safe, since each half is harmless alone. The
+   lean is the Mac half in 1.3.1 and the iPad half in the next App Store update,
+   as two pull requests.

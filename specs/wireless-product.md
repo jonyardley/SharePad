@@ -723,8 +723,8 @@ check deferred to Jon's end-to-end pass. `AppState.wirelessPause` decides the pa
 active while no usable cable could hold the window, so a Wi-Fi only connect is
 never paused and resumed on the way in. Deferred ([#181](https://github.com/jonyardley/SharePad/issues/181)): while the trial overlay pauses
 a Wi-Fi share the popover reads "Connecting to … over Wi-Fi…", since a paused
-feed is not receiving; the Mac `ping` heartbeat waits on the hardware check of
-the 4 s keepalive.
+feed is not receiving. Keepalive can't see a stall with frames in flight, so the
+Mac `ping` heartbeat is specced in `specs/wireless-liveness.md` (#158).
 
 ## 11. Open questions
 
