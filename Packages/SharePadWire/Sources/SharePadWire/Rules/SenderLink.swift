@@ -219,6 +219,11 @@ public struct SenderLink: Equatable, Sendable {
         return [.closeConnection, .stopStreaming] + backOff()
     }
 
+    public static func droppedSilentLink(_ event: Event, was: Phase, now: Phase) -> Bool {
+        guard case .livenessElapsed = event else { return false }
+        return was.connected && !now.connected
+    }
+
     private mutating func backOff() -> [Effect] {
         phase = .backingOff
         let delay = retryDelay

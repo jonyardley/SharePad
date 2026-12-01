@@ -125,4 +125,44 @@ final class SenderLivenessTests: XCTestCase {
         XCTAssertEqual(link.reduce(.livenessElapsed(generation: old)), [])
         XCTAssertEqual(link.phase, .live("Studio"))
     }
+
+    func testPingsOnAnArmedLinkLeaveThePhaseAsItIs() throws {
+        var link = SenderLink()
+        live(&link)
+        let first = try XCTUnwrap(ping(&link))
+        let second = try XCTUnwrap(ping(&link))
+        XCTAssertEqual(link.reduce(.livenessElapsed(generation: first)), [])
+        XCTAssertEqual(second, first + 1)
+        XCTAssertEqual(link.phase, .live("Studio"))
+        _ = link.reduce(.pauseReceived(.cable))
+        _ = ping(&link)
+        XCTAssertEqual(link.phase, .paused("Studio", .cable))
+    }
+
+    func testOnlyALivenessTimeoutFromLiveOrPausedCountsAsASilentDrop() throws {
+        var link = SenderLink()
+        live(&link)
+        let generation = try XCTUnwrap(ping(&link))
+        let before = link.phase
+        let event = SenderLink.Event.livenessElapsed(generation: generation)
+        _ = link.reduce(event)
+        XCTAssertTrue(SenderLink.droppedSilentLink(event, was: before, now: link.phase))
+
+        XCTAssertTrue(SenderLink.droppedSilentLink(
+            event,
+            was: .paused("Studio", .trial),
+            now: .backingOff
+        ))
+        XCTAssertFalse(SenderLink.droppedSilentLink(
+            event,
+            was: .live("Studio"),
+            now: .live("Studio")
+        ))
+        XCTAssertFalse(SenderLink.droppedSilentLink(event, was: .backingOff, now: .backingOff))
+        XCTAssertFalse(SenderLink.droppedSilentLink(
+            .connectionLost,
+            was: .live("Studio"),
+            now: .backingOff
+        ))
+    }
 }

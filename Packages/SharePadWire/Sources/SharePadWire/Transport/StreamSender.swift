@@ -100,11 +100,11 @@ public final class StreamSender: @unchecked Sendable {
     private func send(_ event: SenderLink.Event) {
         let before = link.phase
         let effects = link.reduce(event)
-        apply(dialCycle.reduce(.linkMoved(was: before, now: link.phase)))
+        let moved = link.phase != before
+        if SenderLink.droppedSilentLink(event, was: before, now: link.phase) { logSilentDrop() }
+        if moved { apply(dialCycle.reduce(.linkMoved(was: before, now: link.phase))) }
         effects.forEach(perform)
-        let phase = link.phase
-        let onPhase = onPhase
-        DispatchQueue.main.async { onPhase(phase) }
+        if moved { publishPhase() }
     }
 
     private func perform(_ effect: SenderLink.Effect) {
@@ -402,6 +402,17 @@ private extension StreamSender {
     func settle(_ token: Int) {
         apply(dialCycle.reduce(.settleElapsed(token)))
         send(.found(dialCycle.dialable))
+    }
+
+    func publishPhase() {
+        let phase = link.phase
+        let onPhase = onPhase
+        DispatchQueue.main.async { onPhase(phase) }
+    }
+
+    func logSilentDrop() {
+        let silence = SenderLink.livenessTimeout
+        log.notice("link: silent for \(silence, format: .fixed(precision: 1))s, closing")
     }
 
     func scheduleLivenessCheck(_ generation: Int, after delay: TimeInterval) {

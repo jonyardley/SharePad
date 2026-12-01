@@ -137,7 +137,6 @@ final class PairedDialCycleTests: XCTestCase {
         XCTAssertEqual(dialler.counted, [])
     }
 
-    // StreamSender runs the same reduce and dial cycle; a live sender needs Bonjour.
     func testALivenessDropFromLiveRecordsNoOutcomeOrFailedHandshake() {
         let only = service("Studio", studio)
         var dialler = Dialler()
