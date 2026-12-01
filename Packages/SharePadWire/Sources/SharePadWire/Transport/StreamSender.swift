@@ -120,6 +120,8 @@ public final class StreamSender: @unchecked Sendable {
             queue.asyncAfter(deadline: .now() + delay) { [weak self] in
                 self?.send(.connectTimedOut(attempt: attempt))
             }
+        case let .scheduleLivenessCheck(generation, delay):
+            scheduleLivenessCheck(generation, after: delay)
         case let .scheduleRetry(delay):
             queue.asyncAfter(deadline: .now() + delay) { [weak self] in
                 self?.send(.retryElapsed)
@@ -183,6 +185,7 @@ public final class StreamSender: @unchecked Sendable {
     }
 
     private func handle(_ message: WireMessage) {
+        send(.messageReceived(isPing: message.isPing))
         switch message {
         case let .hello(hello):
             helloReceived(hello)
@@ -401,6 +404,12 @@ private extension StreamSender {
         send(.found(dialCycle.dialable))
     }
 
+    func scheduleLivenessCheck(_ generation: Int, after delay: TimeInterval) {
+        queue.asyncAfter(deadline: .now() + delay) { [weak self] in
+            self?.send(.livenessElapsed(generation: generation))
+        }
+    }
+
     func startBrowsing() {
         browser?.cancel()
         lastResults = []
@@ -412,5 +421,12 @@ private extension StreamSender {
         }
         browser.start(queue: queue)
         self.browser = browser
+    }
+}
+
+private extension WireMessage {
+    var isPing: Bool {
+        guard case .ping = self else { return false }
+        return true
     }
 }

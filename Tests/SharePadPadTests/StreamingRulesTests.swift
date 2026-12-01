@@ -56,7 +56,17 @@ final class StreamingRulesTests: XCTestCase {
 
     func testLosingTheLinkHoldsCaptureThenStops() {
         var rules = liveAndCapturing()
-        XCTAssertEqual(rules.reduce(.linkUp(false)), [.scheduleHold(1, after: 10)])
+        XCTAssertEqual(rules.reduce(.linkUp(false)), [.scheduleHold(1, after: 30)])
+        XCTAssertEqual(rules.capture, .running)
+        XCTAssertEqual(rules.reduce(.holdElapsed(1)), [.stopCapture])
+    }
+
+    func testCaptureStopsThirtySecondsAfterTheLinkDropsNotBefore() {
+        var rules = liveAndCapturing()
+        XCTAssertEqual(StreamingRules.captureHold, 30)
+        XCTAssertEqual(rules.reduce(.linkUp(false)), [.scheduleHold(1, after: 30)])
+        XCTAssertEqual(rules.reduce(.linkUp(false)), [])
+        XCTAssertEqual(rules.reduce(.holdElapsed(0)), [])
         XCTAssertEqual(rules.capture, .running)
         XCTAssertEqual(rules.reduce(.holdElapsed(1)), [.stopCapture])
     }
