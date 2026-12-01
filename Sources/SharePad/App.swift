@@ -39,8 +39,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         model.onWhatsNewRequested = { [weak model] in
             guard let model else { return }
-            let pairing = model.isWirelessAvailable ? ModelPairingOffer(model: model) : nil
-            WhatsNewWindow.present(model: model, pairing: pairing)
+            WhatsNewWindow.present(model: model, pairing: { [weak model] in
+                guard let model, model.isWirelessAvailable else { return nil }
+                return ModelPairingOffer(model: model)
+            })
         }
         model.start()
         updater.start()

@@ -878,6 +878,10 @@ extension AppModel {
         WhatsNew.Buttons(wirelessAvailable: isWirelessAvailable, pairing: wirelessStatus.pairing)
     }
 
+    var whatsNewGuidance: WhatsNew.Guidance {
+        WhatsNew.Guidance(wirelessAvailable: isWirelessAvailable, pairing: wirelessStatus.pairing)
+    }
+
     func checkWhatsNew() async {
         guard let appVersion else { return }
         let decision = WhatsNew.decide(

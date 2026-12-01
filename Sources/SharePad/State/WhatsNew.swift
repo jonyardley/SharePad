@@ -44,6 +44,17 @@ enum WhatsNew {
         }
     }
 
+    enum Guidance: Equatable {
+        case pairHere
+        case pairFromMenu
+        case paired(iPad: String)
+
+        init(wirelessAvailable: Bool, pairing: PairingProgress) {
+            if case let .paired(iPad) = pairing { self = .paired(iPad: iPad); return }
+            self = wirelessAvailable ? .pairHere : .pairFromMenu
+        }
+    }
+
     // Bug-fix releases never go here.
     static let featureReleases = ["1.3.0"]
 

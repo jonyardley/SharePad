@@ -7,7 +7,7 @@ enum WhatsNewWindow {
 
     private static var window: WhatsNewPanel?
 
-    static func present(model: AppModel, pairing: (any PairingOffering)?) {
+    static func present(model: AppModel, pairing: @escaping () -> (any PairingOffering)?) {
         guard window == nil else { return }
         let win = WhatsNewPanel()
         let flow = WhatsNewFlow(pairing: pairing, onSeen: { model.markWhatsNewSeen() })
@@ -34,20 +34,19 @@ enum WhatsNewWindow {
     }
 }
 
-// No pairing code until the user asks for one: a code starts the listener, which
-// raises the Local Network prompt (#277).
+// A pairing code starts the listener, which raises the Local Network prompt (#277).
 @MainActor
 final class WhatsNewFlow {
-    private let pairing: (any PairingOffering)?
+    private let pairing: () -> (any PairingOffering)?
     private let onSeen: () -> Void
 
-    init(pairing: (any PairingOffering)?, onSeen: @escaping () -> Void) {
+    init(pairing: @escaping () -> (any PairingOffering)?, onSeen: @escaping () -> Void) {
         self.pairing = pairing
         self.onSeen = onSeen
     }
 
     func pair() {
-        pairing?.openPairingWindow()
+        pairing()?.openPairingWindow()
     }
 
     func closed() {
@@ -103,16 +102,18 @@ struct WhatsNewView: View {
                 """)
                 .fixedSize(horizontal: false, vertical: true)
             }
-            switch model.whatsNewButtons {
-            case .pairOrNotNow:
+            switch model.whatsNewGuidance {
+            case .pairHere:
                 Text("""
                 Pair an iPad… shows a code to scan with your iPad's camera. It gets the \
                 iPad app and pairs in one go.
                 """)
                 .fixedSize(horizontal: false, vertical: true)
-            case .done:
+            case .pairFromMenu:
                 Text("To pair, click the SharePad icon in the menu bar, then Pair an iPad…")
                     .fixedSize(horizontal: false, vertical: true)
+            case let .paired(iPad):
+                Label("Paired with \(iPad)", systemImage: "checkmark.circle.fill")
             }
             Text("The cable still works as before.")
                 .foregroundStyle(.secondary)

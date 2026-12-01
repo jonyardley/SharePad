@@ -204,4 +204,27 @@ final class WhatsNewTests: XCTestCase {
     func testWhatsNewSaysDoneWithoutWireless() {
         XCTAssertEqual(WhatsNew.Buttons(wirelessAvailable: false, pairing: .closed), .done)
     }
+
+    // ── Guidance ──
+
+    func testGuidanceOffersPairingHereWithWiFi() {
+        XCTAssertEqual(WhatsNew.Guidance(wirelessAvailable: true, pairing: .closed), .pairHere)
+        XCTAssertEqual(WhatsNew.Guidance(wirelessAvailable: true, pairing: .expired), .pairHere)
+    }
+
+    func testGuidancePointsToTheMenuWithoutWiFi() {
+        XCTAssertEqual(WhatsNew.Guidance(wirelessAvailable: false, pairing: .closed), .pairFromMenu)
+    }
+
+    func testGuidanceSaysPairedOncePaired() {
+        let paired = PairingProgress.paired(iPad: "Jon’s iPad")
+        XCTAssertEqual(
+            WhatsNew.Guidance(wirelessAvailable: true, pairing: paired),
+            .paired(iPad: "Jon’s iPad")
+        )
+        XCTAssertEqual(
+            WhatsNew.Guidance(wirelessAvailable: false, pairing: paired),
+            .paired(iPad: "Jon’s iPad")
+        )
+    }
 }
