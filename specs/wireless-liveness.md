@@ -97,6 +97,20 @@ and adopts the new one. Both paths exist and are tested today.
    that, along with `StreamSender`'s own pairing code (`dropConnection`,
    `handshakeFailed` and `pairingsChanged` in its private extension): a
    liveness close clears `dialled` and never counts as a failed handshake.
+6. **The iPad's capture hold goes from 10 s to 30 s** (`StreamingRules.captureHold`,
+   Jon, 2026-12-01). Today a stall of 10 to 60 s that recovers never drops the
+   link on the iPad, so capture keeps running and nobody is asked for consent.
+   With a 3 s liveness drop and a 10 s hold, capture would stop about 13 s into
+   a stall and the presenter would have to tap the ReplayKit prompt mid-call.
+   At 30 s, a stall of up to about 33 s reconnects without a prompt. The cost:
+   after a real disconnect the iPad keeps recording for up to 30 s, with
+   nothing sent anywhere.
+7. **Two pull requests, Mac first** (Jon, 2026-12-01). The Mac half (pings, the
+   silence check, chunked reads in `WireConnection`) ships in 1.3.1. The iPad
+   half (liveness in `SenderLink` and `StreamSender`, the 30 s hold) ships in the
+   next App Store update. Each half is harmless alone: a 1.3.1 Mac with an older
+   iPad notices a stall in 3 s rather than 4 s, and the iPad only arms on the
+   Mac's pings. The stall is fixed once both are out.
 
 ## Tests
 
@@ -104,6 +118,7 @@ and adopts the new one. Both paths exist and are tested today.
   check fires only with a matching generation; a stale generation does nothing,
   including one from the previous connection; a timeout from `.live` and from
   `.paused` gives close, stop and back-off.
+- `StreamingRules`: capture stops 30 s after the link drops, not before.
 - `PairedDialCycle`: a liveness drop from `.live` records no outcome.
   `StreamSender`: a liveness close reports no failed handshake.
 - Mac: the silence check is a pure rule beside `ReceiverLink` (last heard, now,
@@ -113,34 +128,26 @@ and adopts the new one. Both paths exist and are tested today.
 
 ## Verify by
 
-On hardware, in a real meeting app, sharing over Wi-Fi:
+On hardware, in a real meeting app, sharing over Wi-Fi. Steps 5 and 6 check the
+Mac pull request with today's iPad app; run all six once the iPad update is out.
 
 1. Pull the router's power mid-share. Within about 3 s the popover says
    **Reconnecting…** and the window keeps the last frame. The iPad pill leaves
    live.
 2. Restore it within a few seconds. The share resumes without the lost-share
    banner.
-3. Pull it again for over a minute, then restore it. The iPad asks for screen
-   recording consent again (capture stopped 10 s after the link dropped); tap
+3. Pull it for about 20 s, then restore it. The share comes back with no
+   consent prompt on the iPad.
+4. Pull it again for over a minute, then restore it. The iPad asks for screen
+   recording consent again (capture stopped 30 s after the link dropped); tap
    it. The Mac window recovers within about 8 s of restoring the router, not
    counting the tap.
-4. On weak but working Wi-Fi (far from the router, or 2.4 GHz), share a busy
+5. On weak but working Wi-Fi (far from the router, or 2.4 GHz), share a busy
    drawing for a few minutes. The share never drops to **Reconnecting…**.
-5. Repeat 1 and 2 with the cable plugged in (Wi-Fi paused), then unplug: the
+6. Repeat 1 and 2 with the cable plugged in (Wi-Fi paused), then unplug: the
    window lands on a live Wi-Fi feed, not a frozen one.
 
 ## Open questions
 
 1. **Are 3 s and 1 s right?** They come from the W0 numbers; nobody has timed a
    real stall yet. A busy office network may need 4 s; the hardware check decides.
-2. **The ReplayKit prompt after a stall is new.** The iPad holds capture for
-   10 s after the link drops. Today a 10 to 60 s stall that recovers never drops
-   the link on the iPad, so capture keeps running and nobody is asked anything.
-   With this spec the link drops at 3 s, capture stops at about 13 s, and the
-   presenter has to tap the consent prompt mid-call. Accept it, or lengthen the
-   capture hold (say to 30 s, at the cost of the iPad recording for longer
-   after a real disconnect)?
-3. **How does it ship?** The fix only works with both halves: the iPad arms on
-   the Mac's pings. Either order is safe, since each half is harmless alone. The
-   lean is the Mac half in 1.3.1 and the iPad half in the next App Store update,
-   as two pull requests.
