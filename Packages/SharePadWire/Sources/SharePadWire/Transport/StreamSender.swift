@@ -100,11 +100,11 @@ public final class StreamSender: @unchecked Sendable {
     private func send(_ event: SenderLink.Event) {
         let before = link.phase
         let effects = link.reduce(event)
-        apply(dialCycle.reduce(.linkMoved(was: before, now: link.phase)))
+        let moved = link.phase != before
+        if SenderLink.droppedSilentLink(event, was: before, now: link.phase) { logSilentDrop() }
+        if moved { apply(dialCycle.reduce(.linkMoved(was: before, now: link.phase))) }
         effects.forEach(perform)
-        let phase = link.phase
-        let onPhase = onPhase
-        DispatchQueue.main.async { onPhase(phase) }
+        if moved { publishPhase() }
     }
 
     private func perform(_ effect: SenderLink.Effect) {
@@ -120,6 +120,8 @@ public final class StreamSender: @unchecked Sendable {
             queue.asyncAfter(deadline: .now() + delay) { [weak self] in
                 self?.send(.connectTimedOut(attempt: attempt))
             }
+        case let .scheduleLivenessCheck(generation, delay):
+            scheduleLivenessCheck(generation, after: delay)
         case let .scheduleRetry(delay):
             queue.asyncAfter(deadline: .now() + delay) { [weak self] in
                 self?.send(.retryElapsed)
@@ -183,6 +185,7 @@ public final class StreamSender: @unchecked Sendable {
     }
 
     private func handle(_ message: WireMessage) {
+        send(.messageReceived(isPing: message.isPing))
         switch message {
         case let .hello(hello):
             helloReceived(hello)
@@ -401,6 +404,23 @@ private extension StreamSender {
         send(.found(dialCycle.dialable))
     }
 
+    func publishPhase() {
+        let phase = link.phase
+        let onPhase = onPhase
+        DispatchQueue.main.async { onPhase(phase) }
+    }
+
+    func logSilentDrop() {
+        let silence = SenderLink.livenessTimeout
+        log.notice("link: silent for \(silence, format: .fixed(precision: 1))s, closing")
+    }
+
+    func scheduleLivenessCheck(_ generation: Int, after delay: TimeInterval) {
+        queue.asyncAfter(deadline: .now() + delay) { [weak self] in
+            self?.send(.livenessElapsed(generation: generation))
+        }
+    }
+
     func startBrowsing() {
         browser?.cancel()
         lastResults = []
@@ -412,5 +432,12 @@ private extension StreamSender {
         }
         browser.start(queue: queue)
         self.browser = browser
+    }
+}
+
+private extension WireMessage {
+    var isPing: Bool {
+        guard case .ping = self else { return false }
+        return true
     }
 }

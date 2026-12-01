@@ -1,9 +1,9 @@
 import Foundation
 
 struct StreamingRules: Equatable {
-    // Long enough to ride out a Wi-Fi blip without stopping ReplayKit, whose restart
-    // may ask the user for consent again (specs/wireless-product.md §11, item 2).
-    static let captureHold: TimeInterval = 10
+    // Rides out a stall of about 20 s after a 3 s liveness drop and a redial, without a
+    // ReplayKit consent prompt mid-call (specs/wireless-liveness.md, key decision 6).
+    static let captureHold: TimeInterval = 30
 
     enum Scene: Equatable {
         case active
