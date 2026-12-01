@@ -114,7 +114,8 @@ final class CaptureContextTests: XCTestCase {
         XCTAssertEqual(
             inputs.summary(crop: CanvasRect(x: 0, y: 0, width: 40, height: 30)),
             "window=(400.0, 300.0) canvas=(0.0, 0.0, 400.0, 300.0) "
-                + "shareable=(0.0, 0.0, 400.0, 300.0) buffer=40x30 orientation=1 pixels=0,0 40x30"
+                + "shareable=(0.0, 0.0, 400.0, 300.0) obstructions=[] buffer=40x30 "
+                + "orientation=1 pixels=0,0 40x30"
         )
     }
 

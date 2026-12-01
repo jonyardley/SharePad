@@ -36,6 +36,7 @@ final class CaptureContext: Sendable {
 
     func decide(for frame: CapturedFrame, at now: TimeInterval) -> Decision {
         if frame.isCanvasOnly {
+            state.withLock { $0.loggedInputs = nil }
             return Decision(allowed: true, crop: .whole(
                 width: Int32(CVPixelBufferGetWidth(frame.pixelBuffer)),
                 height: Int32(CVPixelBufferGetHeight(frame.pixelBuffer))
@@ -74,8 +75,8 @@ struct CropInputs: Equatable {
         let area = CanvasCrop.shareableRect(of: layout)
         let pixels = crop.map { "\($0.x),\($0.y) \($0.width)x\($0.height)" } ?? "none"
         return "window=\(layout.window) canvas=\(layout.canvas) shareable=\(area) "
-            + "buffer=\(bufferWidth)x\(bufferHeight) orientation=\(orientation.rawValue) "
-            + "pixels=\(pixels)"
+            + "obstructions=\(layout.obstructions) buffer=\(bufferWidth)x\(bufferHeight) "
+            + "orientation=\(orientation.rawValue) pixels=\(pixels)"
     }
 }
 
