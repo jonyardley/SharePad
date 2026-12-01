@@ -43,10 +43,13 @@ public final class WireConnection: @unchecked Sendable {
 
     public var onEvent: (@Sendable (Event) -> Void)?
     public var onPairingMessage: (@Sendable (PairingMessage) -> Void)?
+    public var onBytesReceived: (@Sendable (Int) -> Void)?
+    var bodyChunkLength = 64 * 1024
 
     private let connection: NWConnection
     private let queue: DispatchQueue
     private let log = Logger(subsystem: "co.sharepad.wire", category: "link")
+    private var body = Data()
 
     public init(connection: NWConnection, queue: DispatchQueue) {
         self.connection = connection
@@ -176,8 +179,10 @@ public final class WireConnection: @unchecked Sendable {
                 if isComplete { onEvent?(.failed(nil)) }
                 return
             }
+            onBytesReceived?(header.count)
             do {
                 let (typeCode, length) = try WireMessage.header(header)
+                body = Data(capacity: min(length, bodyChunkLength))
                 readPayload(typeCode: typeCode, length: length)
             } catch {
                 log.error("bad header: \(String(describing: error))")
@@ -187,24 +192,28 @@ public final class WireConnection: @unchecked Sendable {
     }
 
     private func readPayload(typeCode: UInt8, length: Int) {
-        guard length > 0 else {
-            deliver(typeCode: typeCode, payload: Data())
+        guard body.count < length else {
+            let payload = body
+            body = Data()
+            deliver(typeCode: typeCode, payload: payload)
             return
         }
         connection.receive(
-            minimumIncompleteLength: length,
-            maximumLength: length
-        ) { [weak self] payload, _, isComplete, error in
+            minimumIncompleteLength: 1,
+            maximumLength: min(length - body.count, bodyChunkLength)
+        ) { [weak self] chunk, _, isComplete, error in
             guard let self else { return }
             if let error {
                 onEvent?(.failed(error))
                 return
             }
-            guard let payload, payload.count == length else {
+            guard let chunk, !chunk.isEmpty else {
                 if isComplete { onEvent?(.failed(nil)) }
                 return
             }
-            deliver(typeCode: typeCode, payload: payload)
+            onBytesReceived?(chunk.count)
+            body.append(chunk)
+            readPayload(typeCode: typeCode, length: length)
         }
     }
 
