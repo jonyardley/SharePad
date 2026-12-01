@@ -739,7 +739,8 @@ Mac `ping` heartbeat is specced in `specs/wireless-liveness.md` (#158).
    in-app capture. Capture, and so the prompt, starts only once a paired Mac's
    link is up, so in practice it asks each time SharePad connects to the Mac.
    Within one open, the app holds capture for 10 s after the link drops so a
-   Wi-Fi blip does not restart it. **Decision 1a (Jon, 2026-10-03):** spike
+   Wi-Fi blip does not restart it (30 s once the iPad half of
+   `specs/wireless-liveness.md` ships, its decision 6). **Decision 1a (Jon, 2026-10-03):** spike
    rendering the app's own canvas into pixel buffers for the existing encoder,
    in place of ReplayKit (`specs/canvas-render-spike.md`). **NO-GO
    (2026-10-03):** the snapshot stuttered on the 2020 iPad Pro and the spike was
