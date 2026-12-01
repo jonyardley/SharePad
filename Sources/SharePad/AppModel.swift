@@ -561,8 +561,7 @@ extension AppModel {
         sessionTimer = Task { [weak self] in
             guard let self else { return }
             await sleep(.seconds(remaining))
-            guard !Task.isCancelled else { return }
-            guard isWindowVisible, entitlement == .trialExpired else { return }
+            guard !Task.isCancelled, isWindowVisible, entitlement == .trialExpired else { return }
             sessionBudgets[deviceID] = 0
             showTrialPause()
         }
@@ -875,11 +874,19 @@ extension AppModel {
 
 extension AppModel {
     var whatsNewButtons: WhatsNew.Buttons {
-        WhatsNew.Buttons(wirelessAvailable: isWirelessAvailable, pairing: wirelessStatus.pairing)
+        WhatsNew.Buttons(
+            wirelessAvailable: isWirelessAvailable,
+            pairing: wirelessStatus.pairing,
+            paired: wirelessStatus.paired
+        )
     }
 
     var whatsNewGuidance: WhatsNew.Guidance {
-        WhatsNew.Guidance(wirelessAvailable: isWirelessAvailable, pairing: wirelessStatus.pairing)
+        WhatsNew.Guidance(
+            wirelessAvailable: isWirelessAvailable,
+            pairing: wirelessStatus.pairing,
+            paired: wirelessStatus.paired
+        )
     }
 
     func checkWhatsNew() async {

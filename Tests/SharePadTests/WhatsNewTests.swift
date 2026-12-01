@@ -124,14 +124,6 @@ final class WhatsNewTests: XCTestCase {
         let before = Date(timeIntervalSince1970: 299)
         let after = Date(timeIntervalSince1970: 300)
         XCTAssertEqual(display(.closed, at: before), .expired)
-        XCTAssertEqual(
-            display(.closed, at: before, requestedAt: before.addingTimeInterval(-2)),
-            .waiting
-        )
-        XCTAssertEqual(
-            display(.closed, at: before, requestedAt: before.addingTimeInterval(-3)),
-            .expired
-        )
         XCTAssertEqual(display(.offering(invitation), at: before), .live(url))
         XCTAssertEqual(display(.offering(invitation), at: after), .expired)
         XCTAssertEqual(
@@ -154,12 +146,8 @@ final class WhatsNewTests: XCTestCase {
         XCTAssertFalse(PairingCodeDisplay.paired(iPad: "iPad").hasLiveCode)
     }
 
-    private func display(
-        _ progress: PairingProgress,
-        at now: Date,
-        requestedAt: Date? = nil
-    ) -> PairingCodeDisplay {
-        PairingCodeDisplay(progress, at: now, requestedAt: requestedAt)
+    private func display(_ progress: PairingProgress, at now: Date) -> PairingCodeDisplay {
+        PairingCodeDisplay(progress, at: now)
     }
 
     func testTheWirelessReleaseIsAFeatureRelease() {
@@ -187,7 +175,7 @@ final class WhatsNewTests: XCTestCase {
         ]
         for progress in unpaired {
             XCTAssertEqual(
-                WhatsNew.Buttons(wirelessAvailable: true, pairing: progress),
+                WhatsNew.Buttons(wirelessAvailable: true, pairing: progress, paired: []),
                 .pairOrNotNow,
                 "\(progress)"
             )
@@ -196,35 +184,70 @@ final class WhatsNewTests: XCTestCase {
 
     func testWhatsNewSaysDoneOncePaired() {
         XCTAssertEqual(
-            WhatsNew.Buttons(wirelessAvailable: true, pairing: .paired(iPad: "Jon’s iPad")),
+            WhatsNew.Buttons(
+                wirelessAvailable: true,
+                pairing: .paired(iPad: "Jon’s iPad"),
+                paired: []
+            ),
             .done
         )
     }
 
     func testWhatsNewSaysDoneWithoutWireless() {
-        XCTAssertEqual(WhatsNew.Buttons(wirelessAvailable: false, pairing: .closed), .done)
+        XCTAssertEqual(
+            WhatsNew.Buttons(wirelessAvailable: false, pairing: .closed, paired: []),
+            .done
+        )
     }
 
     // ── Guidance ──
 
     func testGuidanceOffersPairingHereWithWiFi() {
-        XCTAssertEqual(WhatsNew.Guidance(wirelessAvailable: true, pairing: .closed), .pairHere)
-        XCTAssertEqual(WhatsNew.Guidance(wirelessAvailable: true, pairing: .expired), .pairHere)
+        XCTAssertEqual(
+            WhatsNew.Guidance(wirelessAvailable: true, pairing: .closed, paired: []),
+            .pairHere
+        )
+        XCTAssertEqual(
+            WhatsNew.Guidance(wirelessAvailable: true, pairing: .expired, paired: []),
+            .pairHere
+        )
     }
 
     func testGuidancePointsToTheMenuWithoutWiFi() {
-        XCTAssertEqual(WhatsNew.Guidance(wirelessAvailable: false, pairing: .closed), .pairFromMenu)
+        XCTAssertEqual(
+            WhatsNew.Guidance(wirelessAvailable: false, pairing: .closed, paired: []),
+            .pairFromMenu
+        )
     }
 
     func testGuidanceSaysPairedOncePaired() {
         let paired = PairingProgress.paired(iPad: "Jon’s iPad")
         XCTAssertEqual(
-            WhatsNew.Guidance(wirelessAvailable: true, pairing: paired),
+            WhatsNew.Guidance(wirelessAvailable: true, pairing: paired, paired: []),
             .paired(iPad: "Jon’s iPad")
         )
         XCTAssertEqual(
-            WhatsNew.Guidance(wirelessAvailable: false, pairing: paired),
+            WhatsNew.Guidance(wirelessAvailable: false, pairing: paired, paired: []),
             .paired(iPad: "Jon’s iPad")
+        )
+    }
+
+    func testAPairingFromAnEarlierSessionCountsAsPaired() {
+        let studio = PairedIPad(
+            id: UUID(), name: "Studio iPad", lastConnectedAt: nil, needsPairing: false
+        )
+        let earlier = [studio]
+        XCTAssertEqual(
+            WhatsNew.Buttons(wirelessAvailable: true, pairing: .closed, paired: earlier),
+            .done
+        )
+        XCTAssertEqual(
+            WhatsNew.Guidance(wirelessAvailable: true, pairing: .closed, paired: earlier),
+            .paired(iPad: "Studio iPad")
+        )
+        XCTAssertEqual(
+            WhatsNew.Guidance(wirelessAvailable: false, pairing: .closed, paired: earlier),
+            .paired(iPad: "Studio iPad")
         )
     }
 }

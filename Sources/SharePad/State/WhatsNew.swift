@@ -38,8 +38,8 @@ enum WhatsNew {
         case pairOrNotNow
         case done
 
-        init(wirelessAvailable: Bool, pairing: PairingProgress) {
-            if case .paired = pairing { self = .done; return }
+        init(wirelessAvailable: Bool, pairing: PairingProgress, paired: [PairedIPad]) {
+            if WhatsNew.pairedIPad(pairing: pairing, paired: paired) != nil { self = .done; return }
             self = wirelessAvailable ? .pairOrNotNow : .done
         }
     }
@@ -49,10 +49,18 @@ enum WhatsNew {
         case pairFromMenu
         case paired(iPad: String)
 
-        init(wirelessAvailable: Bool, pairing: PairingProgress) {
-            if case let .paired(iPad) = pairing { self = .paired(iPad: iPad); return }
+        init(wirelessAvailable: Bool, pairing: PairingProgress, paired: [PairedIPad]) {
+            if let iPad = WhatsNew.pairedIPad(pairing: pairing, paired: paired) {
+                self = .paired(iPad: iPad)
+                return
+            }
             self = wirelessAvailable ? .pairHere : .pairFromMenu
         }
+    }
+
+    static func pairedIPad(pairing: PairingProgress, paired: [PairedIPad]) -> String? {
+        if case let .paired(iPad) = pairing { return iPad }
+        return paired.first?.name
     }
 
     // Bug-fix releases never go here.

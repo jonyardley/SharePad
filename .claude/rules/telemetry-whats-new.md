@@ -6,6 +6,7 @@ paths:
   - "workers/telemetry/**"
   - "Sources/SharePad/State/WhatsNew.swift"
   - "Sources/SharePad/UI/WhatsNewWindow.swift"
+  - "Sources/SharePad/UI/PairingOffering.swift"
   - "Sources/SharePad/UI/PopoverView.swift"
   - "Sources/SharePad/AppModel.swift"
   - "Sources/SharePad/App.swift"
@@ -13,6 +14,7 @@ paths:
   - "Tests/SharePadTests/AppModelDiagnosticsTests.swift"
   - "Tests/SharePadTests/WhatsNewTests.swift"
   - "Tests/SharePadTests/AppModelWhatsNewTests.swift"
+  - "Tests/SharePadTests/WhatsNewFlowTests.swift"
 ---
 
 # Telemetry and What's new
@@ -33,3 +35,5 @@ which rest on promises the app makes to its users.
   To see it in a Debug build: `open --env SHAREPAD_FEATURE_RELEASE=1.0.0` plus an
   older `lastSeenVersion` in the defaults. 1.3.0 is listed as the wireless release
   in every build.
+- **What's new never mints a pairing code or starts the listener**, because that
+  raises the Local Network prompt (#277). Only Pair an iPad opens the pairing window.

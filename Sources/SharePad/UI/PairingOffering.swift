@@ -14,7 +14,7 @@ final class ModelPairingOffer: PairingOffering {
     }
 
     func openPairingWindow() {
-        let display = PairingCodeDisplay(model.wirelessStatus.pairing, at: .now, requestedAt: nil)
+        let display = PairingCodeDisplay(model.wirelessStatus.pairing, at: .now)
         PairingPanel.present(model: model, mintingCode: !display.hasLiveCode)
     }
 }
