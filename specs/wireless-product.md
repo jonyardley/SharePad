@@ -531,11 +531,11 @@ PR. Text wireframes for review in the diff:
 │   free SharePad app from the App Store. Pair   │
 │   once, then open it and draw.                 │
 │                                                │
-│   ▓▓▓▓▓▓▓▓   Scan with your iPad's camera      │
-│   ▓ QR   ▓   to get the iPad app and pair      │
-│   ▓▓▓▓▓▓▓▓   in one go.                        │
+│   Pair an iPad… shows a code to scan with      │
+│   your iPad's camera. It gets the iPad app     │
+│   and pairs in one go.                         │
 │                                                │
-│   The cable still works exactly as before.     │
+│   The cable still works as before.             │
 │                                                │
 │              [ Not now ]  [ Pair an iPad… ]    │
 └────────────────────────────────────────────────┘
@@ -562,16 +562,17 @@ Rules:
   excluded from screen sharing like every non-feed window. The record only moves
   forward: a downgrade leaves the newer version in place, so going back up never
   shows it twice.
-- **The QR here is a live pairing code** (§6), so scanning it gets the app and
-  pairs in one go. It expires on the same 5-minute clock and is replaced with a
-  **Show a new code** button after that. "Pair an iPad…" opens the normal
-  pairing window.
+- **No code until asked.** What's new shows no QR: a pairing code starts the
+  listener, which raises the Local Network prompt (#277). **Pair an iPad…**
+  opens the normal pairing window, which makes its own live code (§6), so
+  scanning it gets the app and pairs in one go. Once an iPad is paired, it says
+  "Paired with" that iPad instead.
 
 ### Signposting between the two apps
 
 | From | Where | What it says |
 |---|---|---|
-| Mac | What's new window | QR to get the iPad app and pair (above) |
+| Mac | What's new window | **Pair an iPad…**, which opens the pairing window and its QR (above) |
 | Mac | Popover, "Wireless" section, nothing paired | "Draw on your iPad without the cable." + **Pair an iPad…** |
 | Mac | Pairing window | The same QR; a line under it: "No iPad app yet? Scanning this with the Camera app takes you to it." |
 | Web | `sharepad.co/pair` (no app installed) | "Get SharePad for iPad" with the App Store badge, then "Back on your Mac, scan the code again." The page never reads the `#` part |
