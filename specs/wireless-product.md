@@ -699,9 +699,9 @@ Two PRs. **W4a** is Mac only; **W4b** crosses into `SharePadWire` and the iPad a
   flushed; on resume the iPad sends a keyframe (decision 2). A *failed* USB restart
   hands the window to the paused Wi-Fi feed, which resumes; a later successful
   restart hands it back to the cable (#227).
-- **A dead link is noticed in about 4 s.** TCP keepalive gets an interval and a
-  count; a Mac `ping` heartbeat is the fallback if the hardware check shows it is
-  not enough.
+- **A dead link is noticed in about 4 s, if it is idle.** TCP keepalive gets an
+  interval and a count. It misses a stall with frames in flight, so a Mac `ping`
+  heartbeat is specced in `specs/wireless-liveness.md` (#158).
 
 **Decisions (Jon, 2026-10-03)**
 
@@ -723,8 +723,8 @@ check deferred to Jon's end-to-end pass. `AppState.wirelessPause` decides the pa
 active while no usable cable could hold the window, so a Wi-Fi only connect is
 never paused and resumed on the way in. Deferred ([#181](https://github.com/jonyardley/SharePad/issues/181)): while the trial overlay pauses
 a Wi-Fi share the popover reads "Connecting to … over Wi-Fi…", since a paused
-feed is not receiving; the Mac `ping` heartbeat waits on the hardware check of
-the 4 s keepalive.
+feed is not receiving. Keepalive can't see a stall with frames in flight, so the
+Mac `ping` heartbeat is specced in `specs/wireless-liveness.md` (#158).
 
 ## 11. Open questions
 
@@ -739,7 +739,8 @@ the 4 s keepalive.
    in-app capture. Capture, and so the prompt, starts only once a paired Mac's
    link is up, so in practice it asks each time SharePad connects to the Mac.
    Within one open, the app holds capture for 10 s after the link drops so a
-   Wi-Fi blip does not restart it. **Decision 1a (Jon, 2026-10-03):** spike
+   Wi-Fi blip does not restart it (30 s once the iPad half of
+   `specs/wireless-liveness.md` ships, its decision 6). **Decision 1a (Jon, 2026-10-03):** spike
    rendering the app's own canvas into pixel buffers for the existing encoder,
    in place of ReplayKit (`specs/canvas-render-spike.md`). **NO-GO
    (2026-10-03):** the snapshot stuttered on the 2020 iPad Pro and the spike was
