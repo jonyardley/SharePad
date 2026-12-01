@@ -699,9 +699,9 @@ Two PRs. **W4a** is Mac only; **W4b** crosses into `SharePadWire` and the iPad a
   flushed; on resume the iPad sends a keyframe (decision 2). A *failed* USB restart
   hands the window to the paused Wi-Fi feed, which resumes; a later successful
   restart hands it back to the cable (#227).
-- **A dead link is noticed in about 4 s.** TCP keepalive gets an interval and a
-  count; a Mac `ping` heartbeat is the fallback if the hardware check shows it is
-  not enough.
+- **A dead link is noticed in about 4 s, if it is idle.** TCP keepalive gets an
+  interval and a count. It misses a stall with frames in flight, so a Mac `ping`
+  heartbeat is specced in `specs/wireless-liveness.md` (#158).
 
 **Decisions (Jon, 2026-10-03)**
 
