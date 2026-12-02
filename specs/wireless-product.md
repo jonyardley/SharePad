@@ -74,6 +74,10 @@ The canvas is always usable, connected or not. Streaming starts automatically
 when the paired Mac is found and stops when the app leaves the foreground. There
 is no Start button: the zero-ritual promise is "open the app".
 
+The app is portrait only. The stream carries no orientation, so in landscape the
+Mac shows the canvas sideways and stretched (#163, confirmed on an iPad mini, 2
+Dec 2026). Landscape waits for orientation on the wire.
+
 The connection pill has five states: **Live on {Mac}**, **Looking for {Mac}…**,
 **Paused on your Mac** (the Mac trial paused sharing, or another iPad is sharing;
 **Sharing over the cable to {Mac}** when the cable took over),
