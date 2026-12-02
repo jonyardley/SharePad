@@ -74,9 +74,13 @@ The canvas is always usable, connected or not. Streaming starts automatically
 when the paired Mac is found and stops when the app leaves the foreground. There
 is no Start button: the zero-ritual promise is "open the app".
 
-The app is portrait only. The stream carries no orientation, so in landscape the
-Mac shows the canvas sideways and stretched (#163, confirmed on an iPad mini, 2
-Dec 2026). Landscape waits for orientation on the wire.
+The app is upright portrait only, so upside-down portrait goes too. The iPad
+never sends frame orientation to the Mac, so the Mac draws every frame
+unrotated and a turned iPad showed the canvas sideways and stretched (#163,
+confirmed on an iPad mini, 2 Dec 2026). An iPad in a landscape-only stand or
+keyboard shows the app sideways. The lock relies on `UIRequiresFullScreen`,
+which iPadOS 26 deprecated. If Apple stops honouring it, the sideways view
+returns. #163 brings back all four orientations and covers that case.
 
 The connection pill has five states: **Live on {Mac}**, **Looking for {Mac}…**,
 **Paused on your Mac** (the Mac trial paused sharing, or another iPad is sharing;
