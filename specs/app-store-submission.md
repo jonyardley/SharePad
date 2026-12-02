@@ -152,7 +152,7 @@ landscape (12.9-inch sizes, 2048 × 2732, are also accepted). One minimum, up to
 ten. Take them on the iPad Pro 13-inch simulator (`just pad-build`, then run it
 in Simulator, Cmd-S) or on a 13-inch iPad.
 
-1. The canvas with a clear diagram, landscape, the pill reading **Live on**
+1. The canvas with a clear diagram, portrait (2064 × 2752), the pill reading **Live on**
    your Mac's name.
 2. The **Pair with your Mac** sheet with the steps and the scanner (Scan Code
    tapped).
