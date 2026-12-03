@@ -112,5 +112,17 @@
         ]
       }
     ]
-  }
+  },
+  "allowedMcpServers": [
+    {
+      "serverUrl": "https://api.anthropic.com/v1/pages/mcp"
+    },
+    {
+      "serverCommand": [
+        "npx",
+        "-y",
+        "@playwright/mcp@latest"
+      ]
+    }
+  ]
 }
