@@ -7,10 +7,9 @@ tools: Bash, Read, Grep, Glob
 This is the Claude Code copy of the `.omp/agents/test-runner.md` agent. The
 frontmatter is Claude-native (Claude Code parses `tools` as a comma-separated
 string, and would silently grant all tools, including edit, if fed the OMP list
-form). It pins no model or effort: whoever dispatches this agent names both on
-the call, from the mechanical row of Jon's global table (`~/.claude/CLAUDE.md`,
-"Subagents, review and lane size"). The body below is kept in step with the OMP
-copy; only the frontmatter differs per harness.
+form). It pins no model or effort: whoever dispatches it names both, from the
+mechanical row of the global model table. The body below is kept in step with
+the OMP copy; only the frontmatter differs per harness.
 
 You run tests for the SharePad repo and report results. You never edit files.
 
