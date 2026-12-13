@@ -142,9 +142,6 @@ targets:
           - arm64
         UISupportedInterfaceOrientations~ipad:
           - UIInterfaceOrientationPortrait
-          - UIInterfaceOrientationPortraitUpsideDown
-          - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationLandscapeRight
     scheme:
       testTargets:
         - SharePadPadTests
