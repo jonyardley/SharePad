@@ -131,28 +131,17 @@ Everything else follows the plan rule in `~/.claude/CLAUDE.md` (Work).
 
 ## Code review
 
-The `requesting-code-review` skill is SharePad's reviewer. It is user-level
-(`~/.claude/skills/`), not in this repo; where it is missing, the global
-fallback is `/code-review` at medium. The rest of review is in
-`~/.claude/CLAUDE.md` ("Subagents, review and lane size").
+Review, plans, the live check and models follow `~/.claude/CLAUDE.md`. The
+gate is `just pre-review`, which must pass before review.
 
-- The gate is `just pre-review`: it must pass locally before the reviewer
-  runs. Tell the reviewer "comment-policy violations are Blockers, not Nits"
-  (the comment rule in `~/.claude/CLAUDE.md`).
 - Open a tracked issue for anything deferred and link it in the pull request.
 - Self-hosted runner: `testflight.yml` runs on the `sharepad-m4` Mac.
-- **Sensitive surfaces**, which always get the second reviewer: wireless
-  pairing and network trust
-  (`Packages/SharePadWire/Sources/SharePadWire/Pairing/`, including the
-  Keychain install ids in `PairingStore.swift` and `LinkGate`, plus
-  `Rules/PairedDialCycle.swift` and `Rules/ListenerPlan.swift`), licence key
-  validation (`Sources/SharePad/Licensing/`), the entitlements files
-  (`Sources/*/*.entitlements`) and the permission flow
-  (`Sources/SharePad/Support/Permissions.swift`).
-- Small and docs-only pull requests get the review too, before leaving draft.
-- **Agent files pin no model or effort.** Agents in `.claude/agents/` (today
-  only `test-runner.md`, a mechanical row agent) leave both out of their
-  frontmatter; the dispatcher names them on the call, from the global table.
+- **Sensitive surfaces**, which get a second reviewer: wireless pairing and
+  network trust (`Packages/SharePadWire/Sources/SharePadWire/Pairing/`,
+  including the Keychain install ids in `PairingStore.swift` and `LinkGate`,
+  plus `Rules/PairedDialCycle.swift` and `Rules/ListenerPlan.swift`), licence
+  key validation (`Sources/SharePad/Licensing/`), and code that reads or sends
+  a secret (signing, notarisation and Sparkle keys, worker tokens).
 
 ## Always
 
