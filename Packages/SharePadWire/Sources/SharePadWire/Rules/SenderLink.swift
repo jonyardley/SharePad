@@ -3,6 +3,7 @@ import Foundation
 public struct SenderLink: Equatable, Sendable {
     public static let connectTimeout: TimeInterval = 5
     public static let retryDelays: ClosedRange<TimeInterval> = 0.5 ... 5
+    public static let livenessTimeout: TimeInterval = 3
 
     public enum Phase: Equatable, Sendable {
         case idle
@@ -18,6 +19,13 @@ public struct SenderLink: Equatable, Sendable {
             switch self {
             case let .connecting(peer), let .handshaking(peer): peer
             default: nil
+            }
+        }
+
+        public var connected: Bool {
+            switch self {
+            case .live, .paused: true
+            default: false
             }
         }
 
@@ -40,6 +48,8 @@ public struct SenderLink: Equatable, Sendable {
         case connectionLost
         case connectTimedOut(attempt: Int)
         case retryElapsed
+        case messageReceived(isPing: Bool)
+        case livenessElapsed(generation: Int)
     }
 
     public enum Effect: Equatable, Sendable {
@@ -54,18 +64,27 @@ public struct SenderLink: Equatable, Sendable {
         case resumeStreaming
         case stopStreaming
         case scheduleRetry(after: TimeInterval)
+        case scheduleLivenessCheck(generation: Int, after: TimeInterval)
     }
 
     public private(set) var phase: Phase = .idle
     public private(set) var lastPeer: String?
     public private(set) var retryDelay = Self.retryDelays.lowerBound
     private var attempt = 0
+    private var livenessArmed = false
+    private var livenessGeneration = 0
 
     public init(lastPeer: String? = nil) {
         self.lastPeer = lastPeer
     }
 
     public mutating func reduce(_ event: Event) -> [Effect] {
+        let effects = effects(for: event)
+        if !phase.connected { livenessArmed = false }
+        return effects
+    }
+
+    private mutating func effects(for event: Event) -> [Effect] {
         switch event {
         case .start, .retryElapsed:
             startSearching(after: event)
@@ -85,6 +104,8 @@ public struct SenderLink: Equatable, Sendable {
             connectionLost()
         case let .connectTimedOut(timedOut):
             connectTimedOut(attempt: timedOut)
+        case .messageReceived, .livenessElapsed:
+            liveness(event)
         }
     }
 
@@ -171,6 +192,36 @@ public struct SenderLink: Equatable, Sendable {
         default:
             return []
         }
+    }
+
+    // Only a ping arms it, so a 1.3.0 Mac that never pings never trips it
+    // (specs/wireless-liveness.md, key decision 3).
+    private mutating func liveness(_ event: Event) -> [Effect] {
+        switch event {
+        case let .messageReceived(isPing):
+            messageReceived(isPing: isPing)
+        case let .livenessElapsed(generation):
+            livenessElapsed(generation: generation)
+        default:
+            []
+        }
+    }
+
+    private mutating func messageReceived(isPing: Bool) -> [Effect] {
+        guard phase.connected, livenessArmed || isPing else { return [] }
+        livenessArmed = true
+        livenessGeneration += 1
+        return [.scheduleLivenessCheck(generation: livenessGeneration, after: Self.livenessTimeout)]
+    }
+
+    private mutating func livenessElapsed(generation: Int) -> [Effect] {
+        guard livenessArmed, generation == livenessGeneration, phase.connected else { return [] }
+        return [.closeConnection, .stopStreaming] + backOff()
+    }
+
+    public static func droppedSilentLink(_ event: Event, was: Phase, now: Phase) -> Bool {
+        guard case .livenessElapsed = event else { return false }
+        return was.connected && !now.connected
     }
 
     private mutating func backOff() -> [Effect] {

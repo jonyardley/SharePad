@@ -137,6 +137,24 @@ final class PairedDialCycleTests: XCTestCase {
         XCTAssertEqual(dialler.counted, [])
     }
 
+    func testALivenessDropFromLiveRecordsNoOutcomeOrFailedHandshake() {
+        let only = service("Studio", studio)
+        var dialler = Dialler()
+
+        dialler.send(.start)
+        dialler.browse([only])
+        dialler.goLive(studio)
+        dialler.send(.messageReceived(isPing: true))
+        let effects = dialler.send(.livenessElapsed(generation: 1))
+        XCTAssertEqual(effects.prefix(2), [.closeConnection, .stopStreaming])
+        XCTAssertEqual(dialler.link.phase, .backingOff)
+        dialler.retry()
+        dialler.browse([only])
+        XCTAssertEqual(dialler.dialling, "Studio")
+        XCTAssertEqual(dialler.settles, [])
+        XCTAssertEqual(dialler.counted, [])
+    }
+
     // ── Cycle boundaries ──
 
     func testEachMacWaitsForItsOwnSettle() {

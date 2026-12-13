@@ -76,6 +76,9 @@ review, and a change to them gets a second reviewer.
   A connection with unacknowledged data never probes, so once `WirelessReceiver`
   pings every second, `ReceiverLiveness` (3 s with no bytes) is the only thing
   that closes a stalled link. Never ship the ping without the silence check.
+  The iPad's `SenderLink` mirrors it, armed only by the first `ping` on a
+  connection: arming on any other message would drop a paused link to a 1.3.0
+  Mac, which never pings.
 - **Wireless TLS-PSK is TLS 1.2 only, and the suite must be pinned**
   (`specs/wireless-product.md` §6, open question 3). Network.framework's default
   PSK suite has no forward secrecy, so `LinkSecurity` pins ECDHE-PSK and a loopback
